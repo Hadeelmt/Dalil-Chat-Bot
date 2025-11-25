@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A graduation project featuring a product showcase and a RAG-powered AI chatbot.">
+    <title>Dalil Chat-Bot</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="glass-header">
+        <div class="container header-content">
+            <h1 id="app-title">Dalil Chat-Bot</h1>
+            <div class="controls">
+                <span id="user-display" style="font-size: 0.9rem; font-weight: 600; margin-right: 0.5rem;"></span>
+                <button id="cart-btn" class="icon-btn" aria-label="Cart" style="position: relative;">
+                    <i class="fa-solid fa-shopping-cart"></i>
+                    <span id="cart-count"
+                        style="position: absolute; top: -5px; right: -5px; background: red; color: white; font-size: 0.7rem; padding: 2px 5px; border-radius: 50%; display: none;">0</span>
+                </button>
+                <button id="auth-btn" class="icon-btn" aria-label="Login">
+                    <i class="fa-solid fa-user"></i>
+                </button>
+                <button id="lang-toggle" class="icon-btn" aria-label="Switch Language">
+                    <span class="lang-text">AR</span>
+                </button>
+                <button id="theme-toggle" class="icon-btn" aria-label="Toggle Theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <section id="products-section">
+            <div class="section-header">
+                <h2 id="products-title">Our Products</h2>
+                <div id="loading-products" class="loader small hidden"></div>
+            </div>
+            <div id="product-grid" class="product-grid">
+                <!-- Products will be injected here -->
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Chat Widget -->
+    <div class="chat-widget-container">
+        <!-- Chat Toggle Button -->
+        <button id="chat-toggle-btn" class="chat-toggle-btn">
+            <i class="fa-solid fa-robot"></i>
+            <span id="chat-label" class="chat-label-text">Ask Me</span>
+        </button>
+
+        <!-- Chat Window -->
+        <div id="chat-window" class="chat-window hidden">
+            <div class="chat-header">
+                <div class="chat-header-info">
+                    <i class="fa-solid fa-robot bot-icon"></i>
+                    <span id="chat-header-title">AI Assistant</span>
+                </div>
+                <div class="chat-header-controls">
+                    <button id="settings-btn" class="icon-btn-small" title="Settings"><i
+                            class="fa-solid fa-gear"></i></button>
+                    <button id="close-chat-btn" class="icon-btn-small"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+
+            <!-- API Key Settings Panel -->
+            <div id="settings-panel" class="settings-panel hidden">
+                <label for="api-key-input" id="api-key-label">Gemini API Key</label>
+                <input type="password" id="api-key-input" placeholder="Enter your API Key">
+                <button id="save-key-btn">Save</button>
+                <p class="settings-note">Key is stored in browser memory only.</p>
+            </div>
+
+            <div id="chat-messages" class="chat-messages">
+                <div class="message bot-message">
+                    <div class="message-content" id="welcome-message">
+                        Hello! I can help you find products or answer questions about our catalog.
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="Type a message..." autocomplete="off">
+                <button id="send-btn" disabled>
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Modal -->
+    <div id="cart-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Your Cart</h3>
+                <button class="close-modal" id="close-cart"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="cart-items" class="cart-items">
+                <!-- Cart items injected here -->
+            </div>
+            <div class="cart-footer">
+                <div class="cart-total">Total: <span id="cart-total-price">$0.00</span></div>
+                <button class="btn-primary">Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Product Modal -->
+    <div id="product-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Add Product</h3>
+                <button class="close-modal" id="close-product-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="product-form">
+                <input type="hidden" id="prod-id">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="prod-title" required>
+                </div>
+                <div class="form-group">
+                    <label>Price</label>
+                    <input type="number" id="prod-price" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <input type="text" id="prod-category" required>
+                </div>
+                <div class="form-group">
+                    <label>Image URL</label>
+                    <input type="url" id="prod-image" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="prod-desc" required></textarea>
+                </div>
+                <button type="submit" class="btn-primary">Save Product</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Product Button (Admin Only) -->
+    <button id="add-product-btn" class="floating-action-btn hidden">
+        <i class="fa-solid fa-plus"></i>
+    </button>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
